@@ -28,6 +28,7 @@ model User {
   activeAccessory     String?
   householdSize       Int       @default(1) // portions par défaut (taille du foyer)
   goal                String    @default("equilibre") // objectif nutritionnel
+  onboarded           Boolean   @default(false) // a terminé l'onboarding initial
   validatedRecipes    String[]  // recipe IDs validées
   sharedRecipes       String[]  // recipe IDs partagées
   tokenTransactions   TokenTransaction[]

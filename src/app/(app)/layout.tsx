@@ -1,6 +1,8 @@
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { weekStart } from "@/lib/plan";
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
 import NavBar from "@/components/nav-bar";
 import { FournisseurMiamz } from "@/components/miamz/fournisseur";
 import Compagnon from "@/components/miamz/compagnon";
@@ -18,8 +20,15 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     : 0;
 
   const utilisateur = userId
-    ? await db.user.findUnique({ where: { id: userId }, select: { role: true, activeAccessory: true, activeTheme: true, purchasedItems: true } })
+    ? await db.user.findUnique({ where: { id: userId }, select: { role: true, activeAccessory: true, activeTheme: true, purchasedItems: true, onboarded: true } })
     : null;
+
+  // Rediriger vers l'onboarding si non complété (sauf si déjà sur la page d'onboarding)
+  const headersList = await headers()
+  const pathname = new URL(headersList.get("x-url") || "/").pathname
+  if (userId && utilisateur?.onboarded === false && !pathname.startsWith("/onboarding")) {
+    redirect("/onboarding");
+  }
 
   // Charger l'accessoire actif (emoji + position)
   let accessoireEmoji: string | null = null;

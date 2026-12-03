@@ -21,6 +21,10 @@ export type RecetteFiche = {
   isSharedCopy: boolean;
   createdById: string;
   validators: string[];
+  calories?: number | null;
+  proteines?: number | null;
+  glucides?: number | null;
+  lipides?: number | null;
 };
 
 /** Nom + « — quantite unite » si présents ; tolérant (Json Prisma). */
@@ -149,6 +153,18 @@ export default function FeuilleRecette({
               {t}
             </span>
           ))}
+        </div>
+      )}
+
+      {(recette.calories || recette.proteines || recette.glucides || recette.lipides) && (
+        <div className="mt-3 rounded-xl border border-[#A8E6CF]/40 bg-[#A8E6CF]/10 p-3">
+          <h3 className="text-xs font-semibold text-[#2e5340]">Nutrition (par portion)</h3>
+          <div className="mt-1 flex flex-wrap gap-3 text-sm text-foreground">
+            {recette.calories != null && <span className="font-medium">{recette.calories} kcal</span>}
+            {recette.proteines != null && <span>P {recette.proteines}g</span>}
+            {recette.glucides != null && <span>G {recette.glucides}g</span>}
+            {recette.lipides != null && <span>L {recette.lipides}g</span>}
+          </div>
         </div>
       )}
 

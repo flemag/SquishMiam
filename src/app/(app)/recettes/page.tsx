@@ -45,6 +45,10 @@ export default async function RecettesPage({
     isSharedCopy: r.isSharedCopy,
     createdById: r.createdById,
     validators: r.validators,
+    calories: r.calories,
+    proteines: r.proteines,
+    glucides: r.glucides,
+    lipides: r.lipides,
   }));
 
   return (

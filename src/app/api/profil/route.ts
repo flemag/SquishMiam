@@ -31,7 +31,7 @@ export async function PATCH(req: Request) {
     return NextResponse.json({ error: "Corps invalide" }, { status: 400 });
   }
 
-  const data: { householdSize?: number; goal?: string } = {};
+  const data: { householdSize?: number; goal?: string; onboarded?: boolean } = {};
   if ("householdSize" in body) {
     data.householdSize = normaliserTailleFoyer((body as { householdSize?: unknown }).householdSize);
   }
@@ -39,6 +39,9 @@ export async function PATCH(req: Request) {
     const goal = (body as { goal?: unknown }).goal;
     if (typeof goal !== "string") return NextResponse.json({ error: "Objectif invalide" }, { status: 400 });
     data.goal = objectifDepuisValeur(goal);
+  }
+  if ("onboarded" in body) {
+    data.onboarded = Boolean(body.onboarded);
   }
   if (Object.keys(data).length === 0) {
     return NextResponse.json({ error: "Rien à enregistrer" }, { status: 400 });

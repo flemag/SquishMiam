@@ -32,6 +32,13 @@ export default function FormulaireRecette({
   const [message, setMessage] = useState<string | null>(null);
   const [enCours, setEnCours] = useState(false);
 
+  // Nutrition
+  const [calories, setCalories] = useState("");
+  const [proteines, setProteines] = useState("");
+  const [glucides, setGlucides] = useState("");
+  const [lipides, setLipides] = useState("");
+  const [calculNutrition, setCalculNutrition] = useState(false);
+
   // Catégorie
   const [categories, setCategories] = useState<CategorieVue[]>(categoriesInitiales);
   const [categorieId, setCategorieId] = useState(
@@ -81,6 +88,47 @@ export default function FormulaireRecette({
     }
     if (Array.isArray(r.steps) && r.steps.length > 0) {
       setSteps(r.steps.join("\n"));
+    }
+    if (typeof r.calories === "number") setCalories(String(r.calories));
+    if (typeof r.proteines === "number") setProteines(String(r.proteines));
+    if (typeof r.glucides === "number") setGlucides(String(r.glucides));
+    if (typeof r.lipides === "number") setLipides(String(r.lipides));
+  }
+
+  async function calculerNutritionAuto() {
+    const ingredientsParses = ingredients
+      .filter((l) => l.nom.trim())
+      .map((l) => ({
+        nom: l.nom.trim(),
+        quantite: l.quantite ? Number(l.quantite.replace(",", ".")) : undefined,
+        unite: l.unite || undefined,
+      }));
+    if (ingredientsParses.length === 0) {
+      setMessage("Ajoute des ingrédients d'abord.");
+      return;
+    }
+    setCalculNutrition(true);
+    setMessage(null);
+    try {
+      const res = await fetch("/api/recipes/nutrition", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ingredients: ingredientsParses }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok) {
+        if (typeof data.calories === "number") setCalories(String(data.calories));
+        if (typeof data.proteines === "number") setProteines(String(data.proteines));
+        if (typeof data.glucides === "number") setGlucides(String(data.glucides));
+        if (typeof data.lipides === "number") setLipides(String(data.lipides));
+        setMessage("Nutrition calculée — vérifie les valeurs.");
+      } else {
+        setMessage(data.error ?? "Calcul impossible — réessaie.");
+      }
+    } catch {
+      setMessage("Calcul impossible — réessaie.");
+    } finally {
+      setCalculNutrition(false);
     }
   }
 
@@ -168,6 +216,10 @@ export default function FormulaireRecette({
           ingredients: ingredientsParses,
           steps: steps.split("\n").map((s) => s.trim()).filter(Boolean),
           categorieId: categorieId !== "__nouvelle" ? categorieId : undefined,
+          calories: calories ? Number(calories) : undefined,
+          proteines: proteines ? Number(proteines) : undefined,
+          glucides: glucides ? Number(glucides) : undefined,
+          lipides: lipides ? Number(lipides) : undefined,
         }),
       });
       if (res.ok) {
@@ -390,6 +442,38 @@ export default function FormulaireRecette({
             className="champ py-2.5"
           />
         </label>
+
+        <div className="flex flex-col gap-2 text-sm text-texte-doux">
+          <div className="flex items-center justify-between">
+            <span className="font-medium">Nutrition (par portion)</span>
+            <button
+              type="button"
+              onClick={calculerNutritionAuto}
+              disabled={calculNutrition}
+              className="bouton-secondaire min-h-9 px-3 text-xs"
+            >
+              {calculNutrition ? "Calcul…" : "Calculer automatiquement"}
+            </button>
+          </div>
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            <label className="flex flex-col gap-1 text-xs">
+              Calories (kcal)
+              <input type="number" min={0} value={calories} onChange={(e) => setCalories(e.target.value)} className="champ min-h-9" placeholder="0" />
+            </label>
+            <label className="flex flex-col gap-1 text-xs">
+              Protéines (g)
+              <input type="number" min={0} step="0.1" value={proteines} onChange={(e) => setProteines(e.target.value)} className="champ min-h-9" placeholder="0" />
+            </label>
+            <label className="flex flex-col gap-1 text-xs">
+              Glucides (g)
+              <input type="number" min={0} step="0.1" value={glucides} onChange={(e) => setGlucides(e.target.value)} className="champ min-h-9" placeholder="0" />
+            </label>
+            <label className="flex flex-col gap-1 text-xs">
+              Lipides (g)
+              <input type="number" min={0} step="0.1" value={lipides} onChange={(e) => setLipides(e.target.value)} className="champ min-h-9" placeholder="0" />
+            </label>
+          </div>
+        </div>
 
         {message && <p className="text-sm text-danger">{message}</p>}
 

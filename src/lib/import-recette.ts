@@ -9,6 +9,10 @@ export type RecetteExtraite = {
   tags: string[];
   ingredients: { nom: string; quantite?: number; unite?: string }[];
   steps: string[];
+  calories?: number;
+  proteines?: number;
+  glucides?: number;
+  lipides?: number;
 };
 
 /** Parse une durée ISO 8601 (PT30M, PT1H15M) ou un format textuel français (1h30, 25 min) en minutes. */

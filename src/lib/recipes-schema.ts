@@ -14,6 +14,10 @@ export const recipeInput = z.object({
   categorieId: z.string().trim().min(1).optional(),
   ingredients: z.array(ingredientInput).min(1),
   steps: z.array(z.string().trim()).default([]),
+  calories: z.number().int().min(0).optional(),
+  proteines: z.number().min(0).optional(),
+  glucides: z.number().min(0).optional(),
+  lipides: z.number().min(0).optional(),
 });
 
 export type RecipeInput = z.infer<typeof recipeInput>;
