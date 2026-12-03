@@ -1,96 +1,159 @@
 @import "tailwindcss";
 
 /*
- * Palette Miamz (contraintes globales du design doc).
- * Utilise ces variables plutôt que des valeurs brutes.
+ * Miamz — Design System unifié
+ * Palette sémantique, thèmes, composants, animations.
+ * Toute couleur codée en dur doit être remplacée par ces variables.
  */
+
+/* ============================================================
+   1. Variables de base (thème manga = défaut)
+   ============================================================ */
 :root {
-  /* Couleurs de base Miamz */
+  /* Marque */
   --miamz-rose: #ffb5c2;
   --miamz-menthe: #a8e6cf;
   --miamz-lilas: #c9b6e4;
   --miamz-vert: #4a6741;
   --miamz-corail: #e07a5f;
 
-  /* Thème par défaut : « manga » (spec 2d). */
-  --background: #fff3d6;
-  --foreground: #3a2e2e;
-
-  /* Couleurs sémantiques du thème (utilisées par les composants) */
+  /* Sémantiques — couleur */
   --color-primary: #4a6741;
   --color-primary-hover: #3a5533;
   --color-primary-light: #a8e6cf;
+  --color-primary-muted: rgba(74, 103, 65, 0.12);
+
   --color-secondary: #a8e6cf;
   --color-secondary-hover: #8fd6b4;
+  --color-secondary-light: #d4efdb;
+  --color-secondary-muted: rgba(168, 230, 207, 0.15);
+
   --color-accent: #e07a5f;
   --color-accent-hover: #c96a52;
+  --color-accent-light: #ffb5c2;
+  --color-accent-muted: rgba(224, 122, 95, 0.12);
+
   --color-background: #fff3d6;
   --color-surface: #ffffff;
   --color-surface-elevated: #fff9e6;
+  --color-surface-hover: #fffef5;
+  --color-surface-pressed: #fff5e6;
+
   --color-foreground: #3a2e2e;
   --color-foreground-muted: rgba(58, 46, 46, 0.64);
   --color-foreground-subtle: rgba(58, 46, 46, 0.45);
+  --color-foreground-inverse: #ffffff;
+
   --color-border: rgba(58, 46, 46, 0.12);
+  --color-border-strong: rgba(58, 46, 46, 0.2);
+  --color-border-focus: #a8e6cf;
+
   --color-danger: #b0413e;
   --color-danger-hover: #9a3533;
+  --color-danger-light: #ffebe9;
+  --color-success: #2e5340;
+  --color-success-light: #a8e6cf;
+  --color-warning: #e07a5f;
+  --color-warning-light: #ffb5c2;
 
-  /* Fond de scène + voile des barres + opacité des doodles. */
-  --fond-scene: #fff3d6;
-  --fond-voile: rgba(255, 243, 214, 0.92);
+  --color-hover: rgba(0, 0, 0, 0.04);
+  --color-active: rgba(0, 0, 0, 0.08);
+  --color-disabled: rgba(58, 46, 46, 0.25);
+  --color-disabled-bg: rgba(58, 46, 46, 0.08);
+
+  /* Sémantiques — géométrie */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-full: 999px;
+  --radius-card: 16px;
+  --radius-btn: 14px;
+  --radius-field: 14px;
+
+  --border-width: 2.5px;
+  --border-width-sm: 1.5px;
+  --border-width-focus: 3px;
+
+  /* Sémantiques — espacement */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+
+  /* Sémantiques — typo */
+  --font-sans: var(--font-fredoka), ui-sans-serif, system-ui, sans-serif;
+  --text-xs: 0.7rem;
+  --text-sm: 0.8125rem;
+  --text-base: 0.875rem;
+  --text-lg: 1rem;
+  --text-xl: 1.125rem;
+  --text-2xl: 1.25rem;
+  --text-3xl: 1.5rem;
+
+  /* Sémantiques — ombres */
+  --shadow-sm: 0 1px 2px rgba(58, 46, 46, 0.06);
+  --shadow-md: 0 4px 8px rgba(58, 46, 46, 0.08);
+  --shadow-lg: 0 8px 20px rgba(58, 46, 46, 0.1);
+  --shadow-card: 5px 6px 0 var(--color-foreground);
+  --shadow-btn: 0 4px 0 var(--color-foreground);
+  --shadow-btn-press: 0 1px 0 var(--color-foreground);
+
+  /* Sémantiques — transitions */
+  --transition-fast: 80ms ease;
+  --transition-base: 120ms ease;
+  --transition-slow: 200ms ease;
+
+  /* Alias legacy (compatibilité) */
+  --background: var(--color-background);
+  --foreground: var(--color-foreground);
+  --fond-scene: var(--color-background);
+  --fond-voile: var(--color-background);
   --opacite-doodles: 0.16;
-
-  /* Traits et géométrie. */
-  --trait: #3a2e2e;
-  --trait-bouton: #3a2e2e;
-  --epaisseur-trait: 2.5px;
-  --rayon-carte: 16px;
-  --rayon-bouton: 14px;
-  --rayon-champ: 14px;
-
-  /* Ombres et boutons. */
-  --ombre-carte: 5px 6px 0 #3a2e2e;
-  --bouton-fond: #e07a5f;
+  --trait: var(--color-foreground);
+  --trait-bouton: var(--color-foreground);
+  --epaisseur-trait: var(--border-width);
+  --rayon-carte: var(--radius-card);
+  --rayon-bouton: var(--radius-btn);
+  --rayon-champ: var(--radius-field);
+  --ombre-carte: var(--shadow-card);
+  --bouton-fond: var(--color-accent);
   --bouton-texte: #ffffff;
-  --ombre-bouton: 0 4px 0 #3a2e2e;
-  --ombre-bouton-press: 0 1px 0 #3a2e2e;
-  --bouton-2-fond: #ffffff;
-  --bouton-2-texte: #3a2e2e;
-  --ombre-bouton-2: 0 4px 0 #3a2e2e;
-  --ombre-bouton-2-press: 0 1px 0 #3a2e2e;
-
-  /* Puces (tags). */
-  --puce-fond: #a8e6cf;
-  --puce-bordure: 2px solid #3a2e2e;
-  --puce-texte: #2e5340;
-
-  /* Tokens sémantiques de texte/bordure (remplacent les gris Tailwind). */
-  --texte-doux: rgba(58, 46, 46, 0.64);
-  --texte-tres-doux: rgba(58, 46, 46, 0.45);
-  --bordure: rgba(58, 46, 46, 0.12);
-  --danger: #b0413e;
+  --ombre-bouton: var(--shadow-btn);
+  --ombre-bouton-press: var(--shadow-btn-press);
+  --bouton-2-fond: var(--color-surface);
+  --bouton-2-texte: var(--color-foreground);
+  --ombre-bouton-2: var(--shadow-btn);
+  --ombre-bouton-2-press: var(--shadow-btn-press);
+  --puce-fond: var(--color-secondary);
+  --puce-bordure: var(--border-width) solid var(--color-foreground);
+  --puce-texte: var(--color-success);
+  --texte-doux: var(--color-foreground-muted);
+  --texte-tres-doux: var(--color-foreground-subtle);
+  --bordure: var(--color-border);
+  --danger: var(--color-danger);
 }
 
-/* Thème « doux » — Nappe & confiture. */
-html[data-theme="doux"] {
-  --background: #fff9e6;
-  --foreground: #3a2e2e;
-  --color-primary: #4a6741;
-  --color-primary-hover: #3a5533;
-  --color-primary-light: #a8e6cf;
-  --color-secondary: #a8e6cf;
-  --color-secondary-hover: #8fd6b4;
-  --color-accent: #e07a5f;
-  --color-accent-hover: #c96a52;
-  --color-background: #fff9e6;
-  --color-surface: #ffffff;
-  --color-surface-elevated: #fff3d6;
-  --color-foreground: #3a2e2e;
-  --color-foreground-muted: rgba(58, 46, 46, 0.64);
-  --color-foreground-subtle: rgba(58, 46, 46, 0.45);
-  --color-border: rgba(58, 46, 46, 0.12);
-  --color-danger: #b0413e;
-  --color-danger-hover: #9a3533;
+/* ============================================================
+   2. Thèmes
+   ============================================================ */
 
+/* Thème "doux" — Nappe & confiture */
+html[data-theme="doux"] {
+  --color-background: #fff9e6;
+  --color-surface-elevated: #fff3d6;
+  --color-border: rgba(58, 46, 46, 0.1);
+  --color-border-strong: rgba(58, 46, 46, 0.18);
+  --border-width: 1.5px;
+  --radius-card: 20px;
+  --radius-btn: 999px;
+  --radius-field: 999px;
+  --shadow-card: 0 6px 18px rgba(58, 46, 46, 0.06);
+  --shadow-btn: 0 3px 0 rgba(58, 46, 46, 0.18);
+  --shadow-btn-press: 0 1px 0 rgba(58, 46, 46, 0.18);
   --fond-scene: linear-gradient(160deg, #fff9e6 0%, #ffedf1 55%, #fbe3ec 100%);
   --fond-voile: rgba(255, 249, 230, 0.92);
   --opacite-doodles: 0.08;
@@ -102,7 +165,6 @@ html[data-theme="doux"] {
   --rayon-champ: 999px;
   --ombre-carte: 0 6px 18px rgba(58, 46, 46, 0.06);
   --bouton-fond: #4a6741;
-  --bouton-texte: #ffffff;
   --ombre-bouton: 0 3px 0 rgba(58, 46, 46, 0.18);
   --ombre-bouton-press: 0 1px 0 rgba(58, 46, 46, 0.18);
   --bouton-2-fond: rgba(255, 255, 255, 0.85);
@@ -111,29 +173,22 @@ html[data-theme="doux"] {
   --ombre-bouton-2-press: 0 1px 0 rgba(58, 46, 46, 0.12);
   --puce-fond: rgba(168, 230, 207, 0.5);
   --puce-bordure: none;
+  --puce-texte: #2e5340;
 }
 
-/* Thème « pique-nique » — vichy rose chaleureux. */
+/* Thème "pique-nique" — vichy rose chaleureux */
 html[data-theme="pique-nique"] {
-  --background: #fff7ea;
-  --foreground: #3a2e2e;
-  --color-primary: #e07a5f;
-  --color-primary-hover: #c96a51;
-  --color-primary-light: #ffb5c2;
-  --color-secondary: #ffb5c2;
-  --color-secondary-hover: #ffcdd6;
-  --color-accent: #4a6741;
-  --color-accent-hover: #3a5533;
   --color-background: #fff7ea;
-  --color-surface: #ffffff;
   --color-surface-elevated: #fff3d6;
-  --color-foreground: #3a2e2e;
-  --color-foreground-muted: rgba(58, 46, 46, 0.64);
-  --color-foreground-subtle: rgba(58, 46, 46, 0.45);
-  --color-border: rgba(58, 46, 46, 0.12);
-  --color-danger: #b0413e;
-  --color-danger-hover: #9a3533;
-
+  --color-border: rgba(224, 122, 95, 0.22);
+  --color-border-strong: rgba(224, 122, 95, 0.3);
+  --border-width: 1.5px;
+  --radius-card: 18px;
+  --radius-btn: 16px;
+  --radius-field: 16px;
+  --shadow-card: 0 8px 20px rgba(224, 122, 95, 0.14);
+  --shadow-btn: 0 3px 0 #c96a51;
+  --shadow-btn-press: 0 1px 0 #c96a51;
   --fond-scene: repeating-linear-gradient(0deg, rgba(255, 181, 194, 0.2) 0 18px, transparent 18px 36px),
     repeating-linear-gradient(90deg, rgba(255, 181, 194, 0.2) 0 18px, transparent 18px 36px), #fff7ea;
   --fond-voile: rgba(255, 247, 234, 0.92);
@@ -146,7 +201,6 @@ html[data-theme="pique-nique"] {
   --rayon-champ: 16px;
   --ombre-carte: 0 8px 20px rgba(224, 122, 95, 0.14);
   --bouton-fond: #e07a5f;
-  --bouton-texte: #ffffff;
   --ombre-bouton: 0 3px 0 #c96a51;
   --ombre-bouton-press: 0 1px 0 #c96a51;
   --bouton-2-fond: rgba(255, 181, 194, 0.35);
@@ -155,10 +209,62 @@ html[data-theme="pique-nique"] {
   --ombre-bouton-2-press: 0 1px 0 rgba(224, 122, 95, 0.35);
   --puce-fond: rgba(168, 230, 207, 0.5);
   --puce-bordure: none;
+  --puce-texte: #2e5340;
 }
 
+/* Thème boutique — s'active via data-boutique-theme */
+html[data-boutique-theme] {
+  --color-primary: var(--boutique-primary);
+  --color-primary-hover: var(--boutique-primary-hover);
+  --color-primary-light: var(--boutique-primary-light);
+  --color-primary-muted: var(--boutique-primary-muted);
+  --color-secondary: var(--boutique-secondary);
+  --color-secondary-hover: var(--boutique-secondary-hover);
+  --color-secondary-light: var(--boutique-secondary-light);
+  --color-secondary-muted: var(--boutique-secondary-muted);
+  --color-accent: var(--boutique-accent);
+  --color-accent-hover: var(--boutique-accent-hover);
+  --color-accent-light: var(--boutique-accent-light);
+  --color-accent-muted: var(--boutique-accent-muted);
+  --color-background: var(--boutique-background);
+  --color-foreground: var(--boutique-foreground);
+  --color-foreground-muted: var(--boutique-foreground-muted);
+  --color-foreground-subtle: var(--boutique-foreground-subtle);
+  --color-surface: var(--boutique-surface);
+  --color-surface-elevated: var(--boutique-surface-elevated);
+  --color-surface-hover: var(--boutique-surface-hover);
+  --color-border: var(--boutique-border);
+  --color-danger: var(--boutique-danger);
+  --color-danger-hover: var(--boutique-danger-hover);
+  --trait: var(--boutique-trait);
+  --trait-bouton: var(--boutique-trait-bouton);
+  --epaisseur-trait: var(--boutique-epaisseur-trait);
+  --rayon-carte: var(--boutique-rayon-carte);
+  --rayon-bouton: var(--boutique-rayon-bouton);
+  --rayon-champ: var(--boutique-rayon-champ);
+  --ombre-carte: var(--boutique-ombre-carte);
+  --bouton-fond: var(--boutique-bouton-fond);
+  --bouton-texte: var(--boutique-bouton-texte);
+  --ombre-bouton: var(--boutique-ombre-bouton);
+  --ombre-bouton-press: var(--boutique-ombre-bouton-press);
+  --bouton-2-fond: var(--boutique-bouton-2-fond);
+  --bouton-2-texte: var(--boutique-bouton-2-texte);
+  --ombre-bouton-2: var(--boutique-ombre-bouton-2);
+  --ombre-bouton-2-press: var(--boutique-ombre-bouton-2-press);
+  --puce-fond: var(--boutique-puce-fond);
+  --puce-bordure: var(--boutique-puce-bordure);
+  --puce-texte: var(--boutique-puce-texte);
+  --texte-doux: var(--boutique-texte-doux);
+  --texte-tres-doux: var(--boutique-texte-tres-doux);
+  --bordure: var(--boutique-bordure);
+  --danger: var(--boutique-danger);
+}
+
+/* ============================================================
+   3. Tailwind theme inline
+   ============================================================ */
 @theme inline {
-  /* Couleurs sémantiques du thème (utilisent les variables CSS du thème actif) */
+  --font-sans: var(--font-fredoka), ui-sans-serif, system-ui, sans-serif;
   --color-background: var(--color-background);
   --color-foreground: var(--color-foreground);
   --color-primary: var(--color-primary);
@@ -176,250 +282,30 @@ html[data-theme="pique-nique"] {
   --color-border: var(--color-border);
   --color-danger: var(--color-danger);
   --color-danger-hover: var(--color-danger-hover);
-
-  /* Couleurs Miamz (pour compatibilité) */
-  --color-miamz-rose: var(--miamz-rose);
-  --color-miamz-menthe: var(--miamz-menthe);
-  --color-miamz-lilas: var(--miamz-lilas);
-  --color-miamz-vert: var(--miamz-vert);
-  --color-miamz-corail: var(--miamz-corail);
-  --color-texte-doux: var(--texte-doux);
-  --color-texte-tres-doux: var(--texte-tres-doux);
-  --color-bordure: var(--bordure);
-  --color-danger-legacy: var(--danger);
-  --color-fond-voile: var(--fond-voile);
-  --font-sans: var(--font-fredoka), ui-sans-serif, system-ui, sans-serif;
 }
 
-/* Thème boutique — appliqué quand data-boutique-theme est présent */
-html[data-boutique-theme] {
-  --color-primary: var(--boutique-primary);
-  --color-primary-hover: var(--boutique-primary-hover);
-  --color-primary-light: var(--boutique-primary-light);
-  --color-secondary: var(--boutique-secondary);
-  --color-secondary-hover: var(--boutique-secondary-hover);
-  --color-accent: var(--boutique-accent);
-  --color-accent-hover: var(--boutique-accent-hover);
-  --color-background: var(--boutique-background);
-  --color-surface: var(--boutique-surface);
-  --color-surface-elevated: var(--boutique-surface-elevated);
-  --color-foreground: var(--boutique-foreground);
-  --color-foreground-muted: var(--boutique-foreground-muted);
-  --color-foreground-subtle: var(--boutique-foreground-subtle);
-  --color-border: var(--boutique-border);
-  --color-danger: var(--boutique-danger);
-  --color-danger-hover: var(--boutique-danger-hover);
-}
-
+/* ============================================================
+   4. Base
+   ============================================================ */
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-fredoka), ui-sans-serif, system-ui, sans-serif;
+  background: var(--color-background);
+  color: var(--color-foreground);
+  font-family: var(--font-sans);
 }
 
-/*
- * Unique animation autorisée pour la statuette : un clignement lent et léger.
- */
-@keyframes miamz-blink {
-  0%, 92%, 100% {
-    transform: scaleY(1);
-  }
-  95% {
-    transform: scaleY(0.12);
-  }
-}
-
-.miamz-yeux {
-  animation: miamz-blink 4.5s ease-in-out infinite;
-  transform-origin: center;
-  transform-box: fill-box;
-}
-
-/*
- * Compagnon vivant (plan 2a) — animations transform/opacity uniquement
- * (compositor GPU). Le nom de keyframe est appliqué inline sur .miamz-anim
- * par compagnon.tsx (ANIMATIONS) ; ici : l'origine de pose et les keyframes.
- * Origine au bas de la boulette (100px 140px en unités SVG) : les rotations
- * font pivoter autour de la base, comme une figurine à ressort.
- */
-.miamz-anim {
-  transform-origin: 100px 140px;
-}
-
-@keyframes miamz-bob {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-4px); }
-}
-@keyframes miamz-sway {
-  0%, 100% { transform: rotate(-3deg); }
-  50% { transform: rotate(3deg); }
-}
-@keyframes miamz-breathe {
-  0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.03); }
-}
-@keyframes miamz-droop {
-  0%, 100% { transform: translateY(0) rotate(0deg); }
-  50% { transform: translateY(2.5px) rotate(2deg); }
-}
-@keyframes miamz-snore {
-  0%, 100% { transform: scale(1); }
-  50% { transform: translateY(-1px) scale(1.02); }
-}
-@keyframes miamz-spin {
-  to { transform: rotate(360deg); }
-}
-@keyframes miamz-jump {
-  0%, 100% { transform: translateY(0) scale(1, 1); }
-  15% { transform: translateY(0) scale(1.05, 0.95); }
-  50% { transform: translateY(-10px) scale(0.97, 1.03); }
-  80% { transform: translateY(0) scale(1.05, 0.95); }
-}
-@keyframes miamz-wiggle {
-  0%, 100% { transform: rotate(-2deg); }
-  25% { transform: rotate(2deg); }
-  50% { transform: rotate(-1.5deg); }
-  75% { transform: rotate(1.5deg); }
-}
-@keyframes miamz-dance {
-  0%, 100% { transform: rotate(-4deg) translateY(0); }
-  25% { transform: rotate(0deg) translateY(-4px); }
-  50% { transform: rotate(4deg) translateY(0); }
-  75% { transform: rotate(0deg) translateY(-4px); }
-}
-@keyframes miamz-tremble {
-  0%, 100% { transform: translateX(0); }
-  25% { transform: translateX(-1.2px); }
-  75% { transform: translateX(1.2px); }
-}
-@keyframes miamz-pop {
-  0%, 100% { transform: scale(1); }
-  40% { transform: scale(1.06); }
-}
-@keyframes miamz-pump {
-  0%, 100% { transform: translateY(0) scale(1); }
-  50% { transform: translateY(-2px) scale(1.04); }
-}
-@keyframes miamz-float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-5px); }
-}
-@keyframes miamz-accessoire-flottement {
-  0%, 100% { transform: translateY(0) rotate(0deg); }
-  25% { transform: translateY(-3px) rotate(-2deg); }
-  50% { transform: translateY(-5px) rotate(0deg); }
-  75% { transform: translateY(-3px) rotate(2deg); }
-}
-@keyframes miamz-tilt {
-  0%, 100% { transform: rotate(-5deg); }
-  50% { transform: rotate(-3deg); }
-}
-@keyframes miamz-rebond {
-  0% { transform: translateY(0) scale(1, 1); }
-  30% { transform: translateY(-8px) scale(0.96, 1.04); }
-  55% { transform: translateY(0) scale(1.06, 0.94); }
-  75% { transform: translateY(-3px) scale(0.99, 1.01); }
-  100% { transform: translateY(0) scale(1, 1); }
-}
-@keyframes miamz-regard-idle {
-  0%, 100% { transform: translate(3px, 1px); }
-  40% { transform: translate(-3px, -1.5px); }
-}
-@keyframes miamz-bulle {
-  from { opacity: 0; transform: translateY(4px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-/* Endormi : paupières mi-closes, plus de clignement ni de dérive du regard. */
-.miamz-anim[data-humeur="endormi"] .miamz-yeux {
-  animation: none;
-  transform: scaleY(0.35);
-}
-
-/* Dérive idle du regard (tactile, avant tout mousemove). */
-[data-regard="idle"] .miamz-yeux {
-  animation: miamz-regard-idle 6s ease-in-out infinite;
-}
-
-.miamz-bulle {
-  animation: miamz-bulle 160ms ease-out;
-}
-
-/* Chargements (plan 2c) : Miamz roule en attendant, squelettes qui pulsent. */
-@keyframes miamz-attente {
-  0%, 100% { transform: translateY(0) rotate(0deg); }
-  25% { transform: translateY(-3px) rotate(-9deg); }
-  75% { transform: translateY(-3px) rotate(9deg); }
-}
-@keyframes miamz-squelette {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.45; }
-}
-.miamz-squelette {
-  animation: miamz-squelette 1.4s ease-in-out infinite;
-}
-
-/*
- * Fond animé par thème (plan 2d) — fixe, derrière tout, jamais cliquable.
- * Le damier n'existe que pour « manga » ; les doodles partagent la même
- * banque SVG avec une opacité propre à chaque thème.
- */
-.fond-anime {
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  overflow: hidden;
-  pointer-events: none;
-  background: var(--fond-scene);
-}
-
-.fond-damier {
-  display: none;
-  position: absolute;
-  inset: -90px;
-  background:
-    repeating-linear-gradient(90deg, rgba(255, 181, 194, 0.2) 0 40px, transparent 40px 80px),
-    repeating-linear-gradient(0deg, rgba(168, 230, 207, 0.18) 0 40px, transparent 40px 80px);
-  animation: fond-defiler 9s linear infinite;
-}
-
-html[data-theme="manga"] .fond-damier {
-  display: block;
-}
-
-@keyframes fond-defiler {
-  to { transform: translate(-80px, 80px); }
-}
-
-.fond-doodles {
-  position: absolute;
-  inset: 0;
-  opacity: var(--opacite-doodles);
-}
-
-.fond-d {
-  position: absolute;
-  transform: rotate(var(--r, 0deg));
-  animation: fond-flotter 18s ease-in-out infinite;
-}
-
-@keyframes fond-flotter {
-  0%, 100% { transform: translateY(0) rotate(var(--r, 0deg)); }
-  50% { transform: translateY(-18px) rotate(calc(var(--r, 0deg) + 9deg)); }
-}
-
-/*
- * Classes sémantiques du thème — toute l'app s'habille avec ces classes,
- * les valeurs changent par thème via les variables ci-dessus.
- */
+/* ============================================================
+   5. Composants
+   ============================================================ */
 @layer components {
+  /* Carte */
   .carte {
-    background: #ffffff;
-    border: var(--epaisseur-trait) solid var(--trait);
-    border-radius: var(--rayon-carte);
-    box-shadow: var(--ombre-carte);
+    background: var(--color-surface);
+    border: var(--border-width) solid var(--trait);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
   }
 
+  /* Boutons */
   .bouton,
   .bouton-secondaire,
   .bouton-danger {
@@ -429,11 +315,11 @@ html[data-theme="manga"] .fond-damier {
     min-height: 2.75rem;
     padding: 0 1.25rem;
     font-family: inherit;
-    font-size: 0.875rem;
+    font-size: var(--text-sm);
     font-weight: 600;
-    border-radius: var(--rayon-bouton);
+    border-radius: var(--radius-btn);
     cursor: pointer;
-    transition: transform 80ms ease, box-shadow 80ms ease, opacity 120ms ease;
+    transition: transform var(--transition-fast), box-shadow var(--transition-fast), opacity var(--transition-base);
   }
 
   .bouton {
@@ -459,8 +345,8 @@ html[data-theme="manga"] .fond-damier {
   }
 
   .bouton-danger {
-    background: rgba(176, 65, 62, 0.1);
-    color: var(--danger);
+    background: var(--color-danger-light);
+    color: var(--color-danger);
     border: none;
     box-shadow: none;
   }
@@ -472,36 +358,96 @@ html[data-theme="manga"] .fond-damier {
     cursor: default;
   }
 
+  /* Puces */
   .puce {
     display: inline-block;
     background: var(--puce-fond);
     color: var(--puce-texte);
     border: var(--puce-bordure);
-    border-radius: 999px;
+    border-radius: var(--radius-full);
     padding: 0.125rem 0.6rem;
-    font-size: 0.75rem;
+    font-size: var(--text-xs);
     line-height: 1.1rem;
   }
 
+  /* Champs */
   .champ {
     min-height: 2.75rem;
     padding: 0 1rem;
-    background: #ffffff;
-    color: var(--foreground);
-    border: var(--epaisseur-trait) solid var(--trait);
-    border-radius: var(--rayon-champ);
+    background: var(--color-surface);
+    color: var(--color-foreground);
+    border: var(--border-width) solid var(--trait);
+    border-radius: var(--radius-field);
     outline: none;
+    transition: border-color var(--transition-fast);
   }
   .champ:focus {
-    border-color: var(--miamz-menthe);
+    border-color: var(--color-border-focus);
   }
 }
 
-/*
- * prefers-reduced-motion : tout s'arrête (y compris l'anim inline du
- * compagnon et le fond animé, grâce à !important) ; l'humeur reste lisible
- * à l'arrêt (bouche, yeux mi-clos de endormi, regard).
- */
+/* ============================================================
+   6. Animations
+   ============================================================ */
+@keyframes miamz-blink {
+  0%, 92%, 100% { transform: scaleY(1); }
+  95% { transform: scaleY(0.12); }
+}
+.miamz-yeux {
+  animation: miamz-blink 4.5s ease-in-out infinite;
+  transform-origin: center;
+  transform-box: fill-box;
+}
+
+@keyframes miamz-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+@keyframes miamz-sway { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+@keyframes miamz-breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.03); } }
+@keyframes miamz-droop { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(2.5px) rotate(2deg); } }
+@keyframes miamz-snore { 0%, 100% { transform: scale(1); } 50% { transform: translateY(-1px) scale(1.02); } }
+@keyframes miamz-spin { to { transform: rotate(360deg); } }
+@keyframes miamz-jump { 0%, 100% { transform: translateY(0) scale(1, 1); } 15% { transform: translateY(0) scale(1.05, 0.95); } 50% { transform: translateY(-10px) scale(0.97, 1.03); } 80% { transform: translateY(0) scale(1.05, 0.95); } }
+@keyframes miamz-wiggle { 0%, 100% { transform: rotate(-2deg); } 25% { transform: rotate(2deg); } 50% { transform: rotate(-1.5deg); } 75% { transform: rotate(1.5deg); } }
+@keyframes miamz-dance { 0%, 100% { transform: rotate(-4deg) translateY(0); } 25% { transform: rotate(0deg) translateY(-4px); } 50% { transform: rotate(4deg) translateY(0); } 75% { transform: rotate(0deg) translateY(-4px); } }
+@keyframes miamz-tremble { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-1.2px); } 75% { transform: translateX(1.2px); } }
+@keyframes miamz-pop { 0%, 100% { transform: scale(1); } 40% { transform: scale(1.06); } }
+@keyframes miamz-pump { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-2px) scale(1.04); } }
+@keyframes miamz-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+@keyframes miamz-accessoire-flottement { 0%, 100% { transform: translateY(0) rotate(0deg); } 25% { transform: translateY(-3px) rotate(-2deg); } 50% { transform: translateY(-5px) rotate(0deg); } 75% { transform: translateY(-3px) rotate(2deg); } }
+@keyframes miamz-tilt { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(-3deg); } }
+@keyframes miamz-rebond { 0% { transform: translateY(0) scale(1, 1); } 30% { transform: translateY(-8px) scale(0.96, 1.04); } 55% { transform: translateY(0) scale(1.06, 0.94); } 75% { transform: translateY(-3px) scale(0.99, 1.01); } 100% { transform: translateY(0) scale(1, 1); } }
+@keyframes miamz-regard-idle { 0%, 100% { transform: translate(3px, 1px); } 40% { transform: translate(-3px, -1.5px); } }
+@keyframes miamz-bulle { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+@keyframes fond-defiler { to { transform: translate(-80px, 80px); } }
+@keyframes fond-flotter { 0%, 100% { transform: translateY(0) rotate(var(--r, 0deg)); } 50% { transform: translateY(-18px) rotate(calc(var(--r, 0deg) + 9deg)); } }
+
+/* Companion */
+.miamz-anim { transform-origin: 100px 140px; }
+.miamz-accessoire { animation: miamz-accessoire-flottement 3s ease-in-out infinite; }
+
+/* Fond animé */
+.fond-anime {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  background: var(--fond-scene);
+}
+.fond-damier {
+  display: none;
+  position: absolute;
+  inset: -90px;
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 181, 194, 0.2) 0 40px, transparent 40px 80px),
+    repeating-linear-gradient(0deg, rgba(168, 230, 207, 0.18) 0 40px, transparent 40px 80px);
+  animation: fond-defiler 9s linear infinite;
+}
+html[data-theme="manga"] .fond-damier { display: block; }
+.fond-doodles { position: absolute; inset: 0; opacity: var(--opacite-doodles); }
+.fond-d { position: absolute; transform: rotate(var(--r, 0deg)); animation: fond-flotter 18s ease-in-out infinite; }
+
+/* Reduced motion */
 @media (prefers-reduced-motion: reduce) {
   .miamz-anim,
   .miamz-yeux,
