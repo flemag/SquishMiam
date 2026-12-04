@@ -7,7 +7,8 @@ import { NextResponse } from "next/server";
 export const runtime = "nodejs";
 
 export default auth(async (req) => {
-  const pathname = new URL(req.url).pathname;
+  const url = new URL(req.url, `http://${req.headers.get("host") || "localhost"}`);
+  const pathname = url.pathname;
   const ctx = { hasSession: false, isAdmin: false, licenseOk: false };
 
   const userId = (req.auth?.user as { id?: string } | undefined)?.id;
