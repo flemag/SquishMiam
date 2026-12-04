@@ -11,7 +11,7 @@ export async function GET(req: Request) {
   const user = await db.user.findUnique({ where: { id: userId }, select: { role: true } });
   if (user?.role !== "ADMIN") return NextResponse.json({ error: "Accès refusé" }, { status: 403 });
 
-  const { searchParams } = new URL(req.url);
+  const { searchParams } = new URL(req.url, `http://${req.headers.get("host") || "localhost"}`);
   const recherche = searchParams.get("recherche")?.trim() ?? "";
 
   const where: Record<string, unknown> = {};

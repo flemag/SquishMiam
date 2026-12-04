@@ -11,7 +11,7 @@ export async function GET(req: Request) {
   const userId = (session?.user as { id?: string } | undefined)?.id;
   if (!userId) return NextResponse.json({ error: "Non authentifié" }, { status: 401 });
 
-  const { searchParams } = new URL(req.url);
+  const { searchParams } = new URL(req.url, `http://${req.headers.get("host") || "localhost"}`);
   const weekStart = searchParams.get("weekStart") ?? "";
   if (!/^\d{4}-\d{2}-\d{2}$/.test(weekStart)) {
     return NextResponse.json({ error: "weekStart requis (YYYY-MM-DD)" }, { status: 400 });

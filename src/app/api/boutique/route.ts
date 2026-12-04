@@ -2,7 +2,7 @@ import { db } from "@/lib/db";
 import { NextResponse } from "next/server";
 
 export async function GET(req: Request) {
-  const { searchParams } = new URL(req.url);
+  const { searchParams } = new URL(req.url, `http://${req.headers.get("host") || "localhost"}`);
   const categorieId = searchParams.get("categorieId") || undefined;
   const search = searchParams.get("search") || undefined;
   const page = Math.max(1, parseInt(searchParams.get("page") || "1", 10));

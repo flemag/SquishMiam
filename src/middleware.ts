@@ -40,7 +40,7 @@ export default auth(async (req) => {
         { status: ctx.hasSession ? 403 : 401 }
       );
     }
-    return NextResponse.redirect(new URL(decision.redirectTo!, req.url));
+    return NextResponse.redirect(new URL(decision.redirectTo!, url));
   }
   return NextResponse.next();
 });
