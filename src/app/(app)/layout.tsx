@@ -1,7 +1,6 @@
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { weekStart } from "@/lib/plan";
-import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import NavBar from "@/components/nav-bar";
 import { FournisseurMiamz } from "@/components/miamz/fournisseur";
@@ -11,7 +10,6 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const session = await auth();
   const userId = (session?.user as { id?: string } | undefined)?.id;
 
-  // Compte initial de repas planifiés cette semaine (lundi UTC → lundi UTC).
   const debut = weekStart(new Date());
   const fin = new Date(debut);
   fin.setUTCDate(fin.getUTCDate() + 7);
@@ -23,14 +21,13 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     ? await db.user.findUnique({ where: { id: userId }, select: { role: true, activeAccessory: true, activeTheme: true, purchasedItems: true, onboarded: true } })
     : null;
 
-  // Rediriger vers l'onboarding si non complété (sauf si déjà sur la page d'onboarding)
-  const headersList = await headers()
-  const pathname = new URL(headersList.get("x-url") || "/").pathname
-  if (userId && utilisateur?.onboarded === false && !pathname.startsWith("/onboarding")) {
+  // Rediriger vers l'onboarding si non complété.
+  // /onboarding est en dehors du groupe (app), donc ce layout ne s'exécute jamais
+  // sur cette page : aucune boucle de redirection possible, pas besoin de parser l'URL.
+  if (userId && utilisateur?.onboarded === false) {
     redirect("/onboarding");
   }
 
-  // Charger l'accessoire actif (emoji + position)
   let accessoireEmoji: string | null = null;
   let accessoirePosition: string | null = null;
   if (utilisateur?.activeAccessory) {
@@ -45,7 +42,6 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     }
   }
 
-  // Charger le thème actif (couleurs) + thèmes achetés pour le sélecteur
   let themeActif: { id: string; metadata: Record<string, unknown> } | null = null;
   let themesAchetes: { id: string; nom: string; metadata: Record<string, unknown> }[] = [];
   if (utilisateur?.purchasedItems?.length) {
@@ -66,7 +62,6 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     }
   }
 
-  // Générer les overrides CSS pour le thème boutique actif
   const themeCss = themeActif ? (() => {
     const m = themeActif.metadata;
     const primary = (m.primary as string) ?? "#4a6741";
