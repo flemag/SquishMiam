@@ -40,9 +40,15 @@ export async function POST(req: Request) {
       });
     }
 
+    // Auto-équiper l'article acheté pour qu'il soit immédiatement visible
+    // sur Miamz (le client appelle router.refresh() après l'achat).
+    const equipement: { activeAccessory?: string; activeTheme?: string } = {};
+    if (item.type === "accessoire") equipement.activeAccessory = itemId;
+    if (item.type === "theme") equipement.activeTheme = itemId;
+
     await tx.user.update({
       where: { id: userId },
-      data: { purchasedItems: { push: itemId } },
+      data: { purchasedItems: { push: itemId }, ...equipement },
     });
 
     // Si pack, copier les recettes

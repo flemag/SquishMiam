@@ -2,10 +2,10 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { signOut } from "next-auth/react";
 import MiamzStatuette from "@/components/miamz-statuette";
-import { THEMES, THEME_DEFAUT, themeDepuisValeur, type ThemeId } from "@/lib/themes";
+import { THEMES, THEME_DEFAUT, type ThemeId } from "@/lib/themes";
 
 const LIENS = [
   { href: "/plan", label: "Plan", Icone: Icalendrier },
@@ -117,6 +117,7 @@ function litCookieTheme(): string | null {
  * sans rechargement), puis fermeture. Déclose au clic sur le fond.
  */
 function SelecteurTheme({ themesAchetes = [] }: { themesAchetes?: { id: string; nom: string; metadata: unknown }[] }) {
+  const router = useRouter();
   const [ouvert, setOuvert] = useState(false);
   const [theme, setTheme] = useState<string>(THEME_DEFAUT);
 
@@ -140,7 +141,7 @@ function SelecteurTheme({ themesAchetes = [] }: { themesAchetes?: { id: string; 
     const secondary = (meta.secondary as string) ?? "#a8e6cf";
     const accent = (meta.accent as string) ?? "#e07a5f";
     const background = (meta.background as string) ?? "#fff3d6";
-    const foreground = (meta.foreground as string) ?? "#3a2e2e";
+    const foreground = (meta.foreground as string) ?? (meta.text as string) ?? "#3a2e2e";
 
     const css = `
       body { background-color: ${background} !important; color: ${foreground} !important; }
@@ -180,6 +181,16 @@ function SelecteurTheme({ themesAchetes = [] }: { themesAchetes?: { id: string; 
 
     setTheme(id);
     setOuvert(false);
+
+    // Persiste le thème en base : il s'applique alors partout (layout serveur)
+    // et survit au rechargement de la page.
+    fetch("/api/profil/theme", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ theme: id }),
+    })
+      .then(() => router.refresh())
+      .catch(() => {});
   }
 
   function choisirBuiltin(id: ThemeId) {
@@ -191,6 +202,16 @@ function SelecteurTheme({ themesAchetes = [] }: { themesAchetes?: { id: string; 
     document.documentElement.dataset.theme = id;
     setTheme(id);
     setOuvert(false);
+
+    // Retire un éventuel thème boutique actif en base pour que ce thème
+    // intégré reprenne la main après rafraîchissement du layout serveur.
+    fetch("/api/profil/theme", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ theme: "" }),
+    })
+      .then(() => router.refresh())
+      .catch(() => {});
   }
 
   return (

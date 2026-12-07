@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import {
   OBJECTIFS,
   OBJECTIF_DESCRIPTIONS,
@@ -31,6 +32,7 @@ export default function ProfilClient({
   activeTheme?: string | null;
   activeAccessory?: string | null;
 }) {
+  const router = useRouter();
   const [taille, setTaille] = useState(initialTaille);
   const [goal, setGoal] = useState<Objectif>(initialGoal);
   const [enCours, setEnCours] = useState(false);
@@ -38,12 +40,24 @@ export default function ProfilClient({
   const [succes, setSucces] = useState<string | null>(null);
   const [activeTheme, setActiveTheme] = useState<string | null>(initialTheme);
   const [activeAccessory, setActiveAccessory] = useState<string | null>(initialAccessory);
-  const [themeEnCours, setThemeEnCours] = useState(false);
+
+  // Valeurs de référence = dernier état enregistré. Après sauvegarde on les met
+  // à jour pour que le bouton Enregistrer se désactive tant qu'il n'y a rien
+  // de nouveau à appliquer.
+  const [baseTaille, setBaseTaille] = useState(initialTaille);
+  const [baseGoal, setBaseGoal] = useState<Objectif>(initialGoal);
+  const [baseTheme, setBaseTheme] = useState<string | null>(initialTheme);
+  const [baseAccessory, setBaseAccessory] = useState<string | null>(initialAccessory);
 
   const themesAchetes = articlesAchetes.filter((a) => a.type === "theme");
   const accessoiresAchetes = articlesAchetes.filter((a) => a.type === "accessoire");
 
-  const modifie = taille !== initialTaille || goal !== initialGoal;
+  // Toute modification (y compris thème/accessoire) active le bouton Enregistrer.
+  const modifie =
+    taille !== baseTaille ||
+    goal !== baseGoal ||
+    activeTheme !== baseTheme ||
+    activeAccessory !== baseAccessory;
 
   async function enregistrer() {
     setEnCours(true);
@@ -55,11 +69,36 @@ export default function ProfilClient({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ householdSize: taille, goal }),
       });
-      if (res.ok) {
-        setSucces("Profil enregistré — Miamz en tiendra compte.");
-      } else {
+      if (!res.ok) {
         setErreur(await messageErreur(res, "Enregistrement impossible — réessaie."));
+        return;
       }
+
+      // Appliquer aussi l'apparence (thème + accessoire) au moment de la sauvegarde.
+      const [resTheme, resAcc] = await Promise.all([
+        fetch("/api/profil/theme", {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ theme: activeTheme ?? "" }),
+        }),
+        fetch("/api/profil/theme", {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ accessoire: activeAccessory ?? "" }),
+        }),
+      ]);
+      if (!resTheme.ok || !resAcc.ok) {
+        setErreur("Réglages enregistrés, mais l'apparence n'a pas pu être appliquée.");
+        return;
+      }
+
+      setBaseTaille(taille);
+      setBaseGoal(goal);
+      setBaseTheme(activeTheme);
+      setBaseAccessory(activeAccessory);
+      setSucces("Profil enregistré — Miamz en tiendra compte.");
+      // Recharge le layout serveur : la mascotte et le thème se mettent à jour.
+      router.refresh();
     } catch {
       setErreur("Enregistrement impossible — réessaie.");
     } finally {
@@ -147,19 +186,8 @@ export default function ProfilClient({
           <div className="mt-3 flex flex-wrap gap-2">
             <button
               type="button"
-              onClick={async () => {
-                setThemeEnCours(true);
-                try {
-                  const res = await fetch("/api/profil/theme", {
-                    method: "PATCH",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ theme: "" }),
-                  });
-                  if (res.ok) setActiveTheme(null);
-                } catch { /* ignore */ }
-                setThemeEnCours(false);
-              }}
-              disabled={themeEnCours}
+              onClick={() => setActiveTheme(null)}
+              disabled={enCours}
               className={`min-h-9 rounded-full px-3 text-sm font-medium transition ${
                 activeTheme === null ? "bg-[#4A6741] text-white" : "border border-bordure bg-white text-texte-doux"
               }`}
@@ -170,19 +198,8 @@ export default function ProfilClient({
               <button
                 key={t.id}
                 type="button"
-                onClick={async () => {
-                  setThemeEnCours(true);
-                  try {
-                    const res = await fetch("/api/profil/theme", {
-                      method: "PATCH",
-                      headers: { "Content-Type": "application/json" },
-                      body: JSON.stringify({ theme: t.id }),
-                    });
-                    if (res.ok) setActiveTheme(t.id);
-                  } catch { /* ignore */ }
-                  setThemeEnCours(false);
-                }}
-                disabled={themeEnCours}
+                onClick={() => setActiveTheme(t.id)}
+                disabled={enCours}
                 className={`min-h-9 rounded-full px-3 text-sm font-medium transition ${
                   activeTheme === t.id ? "bg-[#4A6741] text-white" : "border border-bordure bg-white text-texte-doux"
                 }`}
@@ -201,19 +218,8 @@ export default function ProfilClient({
           <div className="mt-3 flex flex-wrap gap-2">
             <button
               type="button"
-              onClick={async () => {
-                setThemeEnCours(true);
-                try {
-                  const res = await fetch("/api/profil/theme", {
-                    method: "PATCH",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ accessoire: "" }),
-                  });
-                  if (res.ok) setActiveAccessory(null);
-                } catch { /* ignore */ }
-                setThemeEnCours(false);
-              }}
-              disabled={themeEnCours}
+              onClick={() => setActiveAccessory(null)}
+              disabled={enCours}
               className={`min-h-9 rounded-full px-3 text-sm font-medium transition ${
                 activeAccessory === null ? "bg-[#4A6741] text-white" : "border border-bordure bg-white text-texte-doux"
               }`}
@@ -224,19 +230,8 @@ export default function ProfilClient({
               <button
                 key={a.id}
                 type="button"
-                onClick={async () => {
-                  setThemeEnCours(true);
-                  try {
-                    const res = await fetch("/api/profil/theme", {
-                      method: "PATCH",
-                      headers: { "Content-Type": "application/json" },
-                      body: JSON.stringify({ accessoire: a.id }),
-                    });
-                    if (res.ok) setActiveAccessory(a.id);
-                  } catch { /* ignore */ }
-                  setThemeEnCours(false);
-                }}
-                disabled={themeEnCours}
+                onClick={() => setActiveAccessory(a.id)}
+                disabled={enCours}
                 className={`min-h-9 rounded-full px-3 text-sm font-medium transition ${
                   activeAccessory === a.id ? "bg-[#4A6741] text-white" : "border border-bordure bg-white text-texte-doux"
                 }`}

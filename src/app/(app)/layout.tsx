@@ -37,8 +37,10 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     });
     if (item) {
       const meta = item.metadata as Record<string, unknown>;
-      accessoireEmoji = typeof meta.emoji === "string" ? meta.emoji : null;
-      accessoirePosition = typeof meta.position === "string" ? meta.position : null;
+      // Repli visuel : un accessoire équipé doit toujours apparaître, même si
+      // son emoji n'a pas été renseigné dans le catalogue.
+      accessoireEmoji = typeof meta.emoji === "string" && meta.emoji.trim() ? meta.emoji : "✨";
+      accessoirePosition = typeof meta.position === "string" && meta.position.trim() ? meta.position : "tete";
     }
   }
 
@@ -68,7 +70,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     const secondary = (m.secondary as string) ?? "#a8e6cf";
     const accent = (m.accent as string) ?? "#e07a5f";
     const background = (m.background as string) ?? "#fff3d6";
-    const foreground = (m.foreground as string) ?? "#3a2e2e";
+    const foreground = (m.foreground as string) ?? (m.text as string) ?? "#3a2e2e";
 
     return `
       body { background-color: ${background} !important; color: ${foreground} !important; }
