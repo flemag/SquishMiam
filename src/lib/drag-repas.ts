@@ -27,7 +27,7 @@ export type DragState = {
 
 export type UseDragRepasReturn = {
   dragState: DragState;
-  startDrag: (entryId: string, clientX: number, clientY: number, currentEntry: EntryVue, allEntries: EntryVue[], dates: string[], slots: Slot[]) => void;
+  startDrag: (entryId: string, clientX: number, clientY: number, currentEntry: EntryVue, allEntries: EntryVue[], dates: string[], slots: readonly Slot[]) => void;
   moveDrag: (clientX: number, clientY: number) => void;
   endDrag: () => Promise<{ date: string; slot: Slot; order: number } | null>;
   cancelDrag: () => void;
@@ -43,7 +43,7 @@ const CELL_WIDTH = 300; // px par cellule (créneau) - test threshold: 200px no 
 const CELL_HEIGHT = 100; // px par carte dans le stack - test: 100px = 1 order change
 
 // Create a flattened grid of all cells in reading order: date0-slot0, date0-slot1, date0-slot2, date1-slot0...
-function createCellGrid(dates: string[], slots: Slot[]): { date: string; slot: Slot }[] {
+function createCellGrid(dates: string[], slots: readonly Slot[]): { date: string; slot: Slot }[] {
   const grid: { date: string; slot: Slot }[] = [];
   for (const date of dates) {
     for (const slot of SLOTS) { // Use canonical SLOTS order
@@ -63,7 +63,7 @@ export function useDragRepas() {
   const contextRef = useRef<{
     entries: EntryVue[];
     dates: string[];
-    slots: Slot[];
+    slots: readonly Slot[];
     grid: { date: string; slot: Slot }[];
   } | null>(null);
 
@@ -113,7 +113,7 @@ export function useDragRepas() {
     currentEntry: EntryVue,
     allEntries: EntryVue[],
     dates: string[],
-    slots: Slot[]
+    slots: readonly Slot[]
   ) => {
     const grid = createCellGrid(dates, slots);
     const cellIndex = findCellIndex(grid, currentEntry.date, currentEntry.slot);

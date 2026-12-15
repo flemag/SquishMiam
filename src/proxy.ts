@@ -4,8 +4,6 @@ import { db } from "@/lib/db";
 import { licenseStatus } from "@/lib/licenses";
 import { NextResponse } from "next/server";
 
-export const runtime = "nodejs";
-
 export default auth(async (req) => {
   const url = new URL(req.url, `http://${req.headers.get("host") || "localhost"}`);
   const pathname = url.pathname;
